@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOMIN PROD — веб-разработка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<style>
+  :root{
+    --bg: #0E0E0C;
+    --bg-deep: #050504;
+    --surface: #16160F;
+    --line: rgba(245,245,235,0.10);
+    --line-strong: rgba(245,245,235,0.18);
+    --text: #F7F7F2;
+    --text-dim: #A8A59C;
+    --text-faint: #5C5950;
+    --accent: #F7F7F2;
+    --zap: #CFFF3D;
+    --zap-dim: #9CC92E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .display{font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:-0.02em;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 32px;}
+
+  /* ===== matrix rain background ===== */
+  #matrixCanvas{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    opacity:0.16;
+  }
+
+  /* ===== NAV ===== */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    border-bottom:1px solid var(--line);
+    background:rgba(14,14,12,0.85);
+    backdrop-filter:blur(10px);
+  }
+  nav .wrap{height:76px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;letter-spacing:-0.01em;display:flex;align-items:center;gap:8px;}
+  .logo .zap-dot{width:8px;height:8px;background:var(--zap);border:1px solid var(--text);flex-shrink:0;}
+  .nav-links{display:flex;gap:36px;}
+  .nav-links a{font-size:14px;color:var(--text-dim);transition:color .15s ease;}
+  .nav-links a:hover{color:var(--text);}
+  .nav-cta{
+    font-size:14px;color:var(--bg);
+    background:var(--text);padding:11px 22px;border-radius:3px;font-weight:500;
+    transition:transform .15s ease-out, box-shadow .2s ease;
+    transform:translate(var(--mx,0), var(--my,0));
+  }
+  .nav-cta:hover{box-shadow:3px 3px 0 var(--text-dim);}
+
+  /* ===== HERO ===== */
+  header{padding:184px 0 0;position:relative;z-index:2;}
+  .hero-eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-dim);
+    margin-bottom:28px;display:flex;align-items:center;gap:10px;letter-spacing:0.04em;
+  }
+  .hero-eyebrow .sep{color:var(--text-faint);}
+
+  .h1-stage{position:relative;margin-bottom:40px;}
+  h1{
+    font-size:clamp(40px,7.5vw,104px);
+    line-height:1.05;
+    font-weight:700;
+    max-width:980px;
+    position:relative;
+    color:var(--text);
+  }
+  h1 .ghost{
+    position:absolute;top:6px;left:6px;z-index:-1;
+    color:transparent;
+    -webkit-text-stroke:1.5px var(--line-strong);
+  }
+  h1 .zap-word{color:var(--text);position:relative;display:inline-block;}
+  h1 .zap-word::after{
+    content:'';position:absolute;left:2%;right:2%;bottom:0.08em;height:0.32em;
+    background:var(--zap);z-index:-1;
+  }
+
+  .hero-sub{
+    font-size:18px;color:var(--text-dim);max-width:480px;line-height:1.65;
+    margin-bottom:44px;
+  }
+  .hero-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:56px;}
+  .btn-primary{
+    font-size:15px;font-weight:500;color:var(--bg);background:var(--text);
+    padding:16px 30px;border-radius:3px;display:inline-flex;align-items:center;gap:8px;
+    transition:box-shadow .2s ease, transform .15s ease-out;
+    transform:translate(var(--mx,0), var(--my,0));
+  }
+  .btn-primary:hover{box-shadow:4px 4px 0 var(--text-dim);}
+  .btn-secondary{
+    font-size:15px;font-weight:500;color:var(--text);
+    border:1px solid var(--line-strong);padding:16px 30px;border-radius:3px;
+    transition:border-color .2s ease, background .2s ease, transform .15s ease-out;
+    transform:translate(var(--mx,0), var(--my,0));
+  }
+  .btn-secondary:hover{border-color:var(--text);background:var(--surface);}
+
+  .hero-stats{
+    display:flex;gap:56px;padding:40px 0;border-top:1px solid var(--line);flex-wrap:wrap;
+  }
+  .hero-stats .stat-num{font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:700;}
+  .hero-stats .stat-lbl{font-size:13px;color:var(--text-dim);margin-top:4px;}
+
+  .scroll-hint{
+    display:flex;align-items:center;gap:10px;padding:28px 0 0;
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-faint);
+    letter-spacing:0.1em;
+  }
+  .scroll-hint .scroll-line{
+    width:28px;height:1px;background:var(--text-faint);position:relative;overflow:hidden;
+  }
+  .scroll-hint .scroll-line::after{
+    content:'';position:absolute;left:-100%;top:0;bottom:0;width:100%;
+    background:var(--text);animation:scrollslide 2s ease-in-out infinite;
+  }
+  @keyframes scrollslide{0%{left:-100%;}50%{left:0;}100%{left:100%;}}
+
+  /* ===== FLOATING TECH ICONS ===== */
+  .tech-strip{
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    padding:56px 0;position:relative;z-index:2;overflow:hidden;
+  }
+  .tech-grid{display:flex;justify-content:space-between;flex-wrap:wrap;gap:32px;}
+  .tech-item{
+    display:flex;flex-direction:column;align-items:center;gap:12px;flex:1;min-width:90px;
+  }
+  .tech-item .tech-icon{
+    width:52px;height:52px;border:1px solid var(--line-strong);border-radius:8px;
+    display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--text-dim);
+    animation:icon-float 6s ease-in-out infinite;
+    transition:border-color .2s ease, color .2s ease;
+  }
+  .tech-item:hover .tech-icon{border-color:var(--text);color:var(--text);}
+  .tech-item .tech-label{
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);letter-spacing:0.04em;
+  }
+  @keyframes icon-float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-8px);}
+  }
+
+  /* ===== SECTIONS ===== */
+  section{padding:140px 0;position:relative;z-index:2;}
+  .section-head{margin-bottom:64px;max-width:600px;}
+  .section-tag{
+    font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-dim);
+    margin-bottom:18px;display:block;letter-spacing:0.04em;
+  }
+  .section-head h2{font-size:clamp(32px,4.5vw,48px);font-weight:700;line-height:1.1;}
+
+  /* ===== PRICING ===== */
+  .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .price-card{background:var(--bg);padding:36px 28px;position:relative;display:flex;flex-direction:column;transition:transform .2s ease, box-shadow .2s ease;}
+  .price-card:hover{transform:translateY(-4px);box-shadow:0 12px 0 -8px var(--line-strong);}
+  .price-card.featured{background:var(--text);color:var(--bg);}
+  .price-card.featured:hover{box-shadow:0 12px 0 -8px var(--text-faint);}
+  .price-badge{
+    position:absolute;top:24px;right:24px;font-family:'JetBrains Mono',monospace;font-size:11px;
+    background:var(--text);color:var(--bg);padding:4px 10px;border-radius:2px;font-weight:500;
+  }
+  .price-card h3{font-size:22px;font-weight:700;margin-bottom:10px;font-family:'JetBrains Mono',monospace;}
+  .price-card .price-desc{font-size:14px;color:var(--text-dim);line-height:1.55;margin-bottom:24px;}
+  .price-card.featured .price-desc{color:rgba(14,14,12,0.65);}
+  .price-list{list-style:none;margin-bottom:28px;flex:1;}
+  .price-list li{
+    font-size:13.5px;padding:9px 0;border-top:1px solid var(--line);
+    display:flex;align-items:center;gap:8px;
+  }
+  .price-card.featured .price-list li{border-top:1px solid rgba(14,14,12,0.15);}
+  .price-list li::before{content:'+';color:var(--text-dim);font-weight:700;}
+  .price-card.featured .price-list li::before{color:var(--bg-deep);}
+  .price-tag{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;}
+  .price-tag .unit{font-family:'Inter',sans-serif;font-size:13px;font-weight:400;color:var(--text-dim);}
+  .price-card.featured .price-tag .unit{color:rgba(14,14,12,0.6);}
+
+  /* ===== CONTACT ===== */
+  #contact{padding-bottom:96px;}
+  .contact-box{
+    border:1px solid var(--line-strong);border-radius:4px;background:var(--text);color:var(--bg);
+    padding:80px 64px;text-align:center;position:relative;overflow:hidden;
+  }
+  .contact-box h2{font-size:clamp(32px,5vw,56px);font-weight:700;margin-bottom:22px;font-family:'JetBrains Mono',monospace;line-height:1.15;}
+  .contact-box p{font-size:16px;color:rgba(14,14,12,0.65);max-width:440px;margin:0 auto 40px;}
+  .contact-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  .contact-box .btn-primary{background:var(--bg);color:var(--text);}
+  .contact-box .btn-primary:hover{box-shadow:4px 4px 0 rgba(14,14,12,0.3);}
+  .contact-box .btn-secondary{border-color:rgba(14,14,12,0.25);color:var(--bg);}
+  .contact-box .btn-secondary:hover{border-color:var(--bg);background:rgba(14,14,12,0.06);}
+
+  footer{padding:48px 0;position:relative;z-index:2;}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;border-top:1px solid var(--line);padding-top:32px;}
+  footer p{font-size:13px;color:var(--text-faint);font-family:'JetBrains Mono',monospace;}
+  footer .foot-links{display:flex;gap:24px;}
+  footer .foot-links a{font-size:13px;color:var(--text-faint);transition:color .15s ease;}
+  footer .foot-links a:hover{color:var(--text-dim);}
+
+  /* ===== REVEAL ===== */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1);}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none;}
+    .tech-icon{animation:none;}
+    .scroll-line::after{animation:none;left:0;}
+  }
+
+  @media (max-width:900px){
+    .pricing-grid{grid-template-columns:1fr;}
+    .contact-box{padding:56px 32px;}
+    section{padding:100px 0;}
+  }
+  @media (max-width:640px){
+    .nav-links{display:none;}
+    header{padding:140px 0 0;}
+    .wrap{padding:0 20px;}
+    section{padding:80px 0;}
+    .section-head{margin-bottom:44px;}
+    .hero-stats{gap:32px;}
+    .contact-box{padding:48px 24px;}
+    .tech-grid{justify-content:space-around;gap:24px 16px;}
+    .tech-item{min-width:70px;flex:0 0 calc(25% - 16px);}
+    .tech-item .tech-icon{width:44px;height:44px;font-size:18px;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+
+<nav>
+  <div class="wrap">
+    <div class="logo"><span class="zap-dot"></span>FOMIN PROD</div>
+    <div class="nav-links">
+      <a href="#stack">Стек</a>
+      <a href="#pricing">Тарифы</a>
+    </div>
+    <a href="#contact" class="nav-cta">обсудить проект</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="hero-eyebrow">
+      <span>веб-разработка</span><span class="sep">·</span><span>чистый код</span><span class="sep">·</span><span>без шаблонов</span>
+    </div>
+
+    <div class="h1-stage">
+      <h1 class="display">
+        <span class="ghost" aria-hidden="true">Сайты, которые <span>продают</span></span>
+        Сайты, которые <span class="zap-word">продают</span>
+      </h1>
+    </div>
+
+    <p class="hero-sub reveal">Разрабатываю сайты и лендинги на чистом коде — без шаблонов, с анимациями и продуманной структурой, которая приводит клиентов, а не просто выглядит красиво.</p>
+
+    <div class="hero-actions reveal">
+      <a href="#contact" class="btn-primary">обсудить проект →</a>
+      <a href="#pricing" class="btn-secondary">смотреть тарифы</a>
+    </div>
+
+    <div class="hero-stats reveal">
+      <div class="stat"><div class="stat-num">8+</div><div class="stat-lbl">освоенных технологий</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-lbl">индивидуальный подход</div></div>
+      <div class="stat"><div class="stat-num">3–14</div><div class="stat-lbl">дней на разработку</div></div>
+    </div>
+
+    <div class="scroll-hint">
+      <span class="scroll-line"></span>
+      <span>листай вниз</span>
+    </div>
+  </div>
+</header>
+
+<div class="tech-strip" id="stack">
+  <div class="wrap">
+    <div class="tech-grid reveal">
+      <div class="tech-item"><div class="tech-icon" style="animation-delay:0s"><i class="ti ti-brand-react"></i></div><span class="tech-label">React</span></div>
+      <div class="tech-item"><div class="tech-icon" style="animation-delay:0.4s"><i class="ti ti-brand-nextjs"></i></div><span class="tech-label">Next.js</span></div>
+      <div class="tech-item"><div class="tech-icon" style="animation-delay:0.8s"><i class="ti ti-brand-typescript"></i></div><span class="tech-label">TypeScript</span></div>
+      <div class="tech-item"><div class="tech-icon" style="animation-delay:1.2s"><i class="ti ti-brand-nodejs"></i></div><span class="tech-label">Node.js</span></div>
+      <div class="tech-item"><div class="tech-icon" style="animation-delay:1.6s"><i class="ti ti-bolt"></i></div><span class="tech-label">GSAP</span></div>
+      <div class="tech-item"><div class="tech-icon" style="animation-delay:2s"><i class="ti ti-brand-tailwind"></i></div><span class="tech-label">Tailwind</span></div>
+      <div class="tech-item"><div class="tech-icon" style="animation-delay:2.4s"><i class="ti ti-brand-figma"></i></div><span class="tech-label">Figma</span></div>
+      <div class="tech-item"><div class="tech-icon" style="animation-delay:2.8s"><i class="ti ti-search"></i></div><span class="tech-label">SEO</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-tag">// тарифы</span>
+      <h2 class="display">Выберите формат под задачу</h2>
+    </div>
+    <div class="pricing-grid reveal">
+      <div class="price-card">
+        <h3>Старт</h3>
+        <p class="price-desc">Одностраничный сайт или лендинг для быстрого старта.</p>
+        <ul class="price-list">
+          <li>Уникальный дизайн</li>
+          <li>Адаптивная вёрстка</li>
+          <li>Базовая SEO-настройка</li>
+          <li>Форма захвата</li>
+        </ul>
+        <div class="price-tag">5 000 ₽<span class="unit"> под ключ</span></div>
+      </div>
+      <div class="price-card featured">
+        <span class="price-badge">популярный</span>
+        <h3>Оптима</h3>
+        <p class="price-desc">Многостраничный сайт с уникальным дизайном и анимациями.</p>
+        <ul class="price-list">
+          <li>Уникальный дизайн</li>
+          <li>Анимации GSAP</li>
+          <li>Адаптивная вёрстка</li>
+          <li>SEO + метрика</li>
+          <li>CMS (по желанию)</li>
+        </ul>
+        <div class="price-tag">10 000 ₽<span class="unit"> под ключ</span></div>
+      </div>
+      <div class="price-card">
+        <h3>Премиум</h3>
+        <p class="price-desc">Полнофункциональный сайт с интеграциями и премиум-дизайном.</p>
+        <ul class="price-list">
+          <li>Премиум дизайн</li>
+          <li>3D / WebGL эффекты</li>
+          <li>Сложные анимации</li>
+          <li>CRM / Telegram интеграция</li>
+          <li>Техподдержка 30 дней</li>
+        </ul>
+        <div class="price-tag">15 000 ₽<span class="unit"> под ключ</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-box reveal">
+      <h2 class="display">Готовы обсудить<br>проект?</h2>
+      <p>Напишите мне — отвечу в течение часа с оценкой сроков и стоимости.</p>
+      <div class="contact-actions">
+        <a href="https://t.me/vfominq" class="btn-primary">написать в telegram →</a>
+        <a href="https://vk.com/i.fomin05" class="btn-secondary">написать в vk</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>© 2025–2026 FOMIN PROD</p>
+    <div class="foot-links">
+      <a href="https://t.me/vfominq">Telegram</a>
+      <a href="https://t.me/vfominnn">Канал</a>
+      <a href="https://vk.com/i.fomin05">VK</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.15});
+  reveals.forEach(el => obs.observe(el));
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ===== matrix rain effect ===== */
+  const canvas = document.getElementById('matrixCanvas');
+  if(canvas && !reduceMotion){
+    const ctx = canvas.getContext('2d');
+    let width, height, columns, drops;
+    const chars = '01アイウエオカキクケコサシスセソタチツテトABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const fontSize = 15;
+
+    function resizeCanvas(){
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      columns = Math.floor(width / fontSize);
+      drops = new Array(columns).fill(0).map(() => Math.random() * -100);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function draw(){
+      ctx.fillStyle = 'rgba(14,14,12,0.06)';
+      ctx.fillRect(0, 0, width, height);
+      ctx.font = fontSize + 'px JetBrains Mono, monospace';
+      for(let i = 0; i < columns; i++){
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+        ctx.fillStyle = 'rgba(247,247,242,0.7)';
+        ctx.fillText(text, x, y);
+        if(y > height && Math.random() > 0.975){
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    setInterval(draw, 50);
+  }
+
+  /* magnetic buttons */
+  if(!reduceMotion){
+    const magnetic = document.querySelectorAll('.btn-primary, .btn-secondary, .nav-cta');
+    magnetic.forEach(btn => {
+      const strength = 0.25;
+      const max = 8;
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const relX = e.clientX - rect.left - rect.width / 2;
+        const relY = e.clientY - rect.top - rect.height / 2;
+        const mx = Math.max(-max, Math.min(max, relX * strength));
+        const my = Math.max(-max, Math.min(max, relY * strength));
+        btn.style.setProperty('--mx', mx + 'px');
+        btn.style.setProperty('--my', my + 'px');
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.setProperty('--mx', '0px');
+        btn.style.setProperty('--my', '0px');
+      });
+    });
+  }
+</script>
+
+</body>
+</html>
